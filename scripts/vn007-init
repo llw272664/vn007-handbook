@@ -1,0 +1,57 @@
+#!/bin/sh
+SCRIPT_PATH="/home/vn007/vn007.sh"
+LOG_FILE="/home/vn007/vn007.log"
+PROCESS_KEY="vn007.sh"
+
+# busybox 环境：用 ps+grep 判断，用 pkill -f 杀进程
+is_running() {
+    ps w | grep "$PROCESS_KEY" | grep -v grep | grep -qv "$0"
+    return $?
+}
+
+start() {
+    echo "Starting vn007 shell script..."
+    if [ ! -f "$SCRIPT_PATH" ]; then
+        echo "Error: $SCRIPT_PATH not found!"
+        return 1
+    fi
+    if is_running; then
+        echo "vn007 shell script is already running."
+        return 0
+    fi
+    sh "$SCRIPT_PATH" >> "$LOG_FILE" 2>&1 &
+    echo "$(date): vn007 shell script started" >> "$LOG_FILE"
+}
+
+stop() {
+    echo "Stopping vn007 shell script..."
+    pkill -f "$PROCESS_KEY"
+    sleep 2
+    if is_running; then
+        echo "Failed to stop vn007 shell script"
+        return 1
+    fi
+    echo "$(date): vn007 shell script stopped" >> "$LOG_FILE"
+}
+
+restart() {
+    stop
+    sleep 2
+    start
+}
+
+case "$1" in
+    start)
+        start
+        ;;
+    stop)
+        stop
+        ;;
+    restart|reload)
+        restart
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}" >&2
+        exit 1
+        ;;
+esac

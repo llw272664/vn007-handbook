@@ -1,0 +1,15 @@
+#!/bin/sh
+case "$1" in
+  start)
+    if ! ps w | grep -q '[s]ms_cs.sh'; then
+      nohup sh /home/vn007/sms_cs.sh >/dev/null 2>&1 &
+    fi
+    ;;
+  stop)
+    pkill -f sms_cs.sh >/dev/null 2>&1
+    ;;
+  restart)
+    "$0" stop; sleep 1; "$0" start
+    ;;
+esac
+exit 0

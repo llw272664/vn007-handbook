@@ -1,0 +1,31 @@
+#!/bin/sh
+# ipv6_fix-init : 启动/停止 IPv6 LAN 前缀守护
+
+P=/home/vn007
+
+case "$1" in
+  start)
+    if ps w | grep -q '[i]pv6_fix.sh'; then
+      echo "ipv6_fix already running"
+    else
+      nohup sh $P/ipv6_fix.sh >/dev/null 2>&1 &
+      sleep 1
+      echo "ipv6_fix started"
+    fi
+    ;;
+  stop)
+    pkill -f ipv6_fix.sh 2>/dev/null
+    echo "ipv6_fix stopped"
+    ;;
+  restart)
+    $0 stop
+    sleep 1
+    $0 start
+    ;;
+  status)
+    ps w | grep '[i]pv6_fix.sh' || echo "not running"
+    ;;
+  *)
+    echo "usage: $0 start|stop|restart|status"
+    ;;
+esac

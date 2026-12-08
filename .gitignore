@@ -1,0 +1,20 @@
+# 凭据与本机配置
+env.sh
+*.env
+*凭据*
+secrets/
+
+# 运行产物
+*.log
+*.bak
+*.new
+ipv6_seen.txt
+
+# 固件包（体积大，且不适合公开分发）
+*.bin
+*.img
+*.zip
+
+# 系统垃圾
+.DS_Store
+Thumbs.db

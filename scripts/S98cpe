@@ -1,0 +1,52 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          cpe-adv
+# Required-Start:    ofono connman networking
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+### END INIT INFO
+#
+# 高级后台启动脚本（定制版）
+# 与原始 start.sh 的区别：
+#   - 只启面板 udx710 (6677) 与 tune.sh（内核转发参数）
+#   - 不启 wd.sh（断流守护会主动重拨，与现有 sms_cs/ipv6_fix 冲突）
+#   - 不启 sms_fwd.sh（与 /home/vn007/vn007.sh 重复推送同一条短信）
+# 需要这两项时手动执行：setsid sh /home/root/udx710/wd.sh &
+
+DIR=/home/root/udx710
+export DIR
+
+case "$1" in
+  start)
+    [ -x "$DIR/udx710" ] || exit 0
+    cd "$DIR" || exit 1
+
+    # 等 ofono D-Bus 就绪（rc 阶段可能还没起）
+    i=0
+    while [ $i -lt 15 ]; do
+      dbus-send --system --print-reply --dest=org.ofono / org.ofono.Manager.GetModems >/dev/null 2>&1 && break
+      i=$((i+1))
+      sleep 2
+    done
+
+    sh "$DIR/tune.sh" >> "$DIR/tune.log" 2>&1
+
+    if ! curl -s -m 4 http://127.0.0.1:6677/api/health 2>/dev/null | grep -q '"status":"ok"'; then
+      setsid ./udx710 -p 6677 >> "$DIR/svc.log" 2>&1 &
+      sleep 4
+    fi
+    ;;
+  stop)
+    killall udx710 2>/dev/null
+    ;;
+  restart)
+    $0 stop
+    sleep 2
+    $0 start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+exit 0
