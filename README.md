@@ -13,7 +13,7 @@
 | 系统 | udx710-module-pi（Yocto，内核 4.14.98） |
 | 测试固件 | 1.12.8（build 20220309022107）、W22.30.4 |
 | Modem | 5G_MODEM_20C_W22.01.3_P6 |
-| 管理地址 | http://192.168.0.1 |
+| 管理地址 | http://192.168.2.1（LAN 网段已改，出厂默认 `192.168.0.1`；`cgi.sh` 用 `VN007_HOST` 覆盖） |
 
 > 同方案机型（UDX710 公版 CPE）大概率通用，但分区布局、CGI 命令号、短信落盘路径务必自行核对。
 
@@ -38,7 +38,7 @@
 bash scripts/cgi.sh post 237 adbSwitch=1
 
 # 2. 推送脚本（设备路径必须写 //，见 02 章）
-adb connect 192.168.0.1:5555
+adb connect 192.168.2.1:5555
 adb push scripts/vn007.sh //home/vn007/vn007.sh
 adb push scripts/vn007-init //home/vn007/vn007-init
 # 另需 cacert.pem（可选，用于 pushplus HTTPS 证书校验；脚本无此文件会自动 --insecure）

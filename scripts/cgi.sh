@@ -7,7 +7,7 @@
 #   bash cgi.sh post 16  smsSw=1             # 开短信开关
 #   bash cgi.sh post 218 networkMode=3 mode5g=0   # 切 4G Only
 set -u
-HOST="https://192.168.0.1"
+HOST="${VN007_HOST:-https://192.168.2.1}"
 CGI="$HOST/cgi-bin/http.cgi"
 U="${VN007_USER:-superadmin}"
 P="${VN007_PASS:-}"     # 超管密码，从环境变量读取或直接填写
