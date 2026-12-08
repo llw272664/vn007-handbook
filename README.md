@@ -37,14 +37,15 @@
 # 1. 打开 ADB（每次重启都要重开）
 bash scripts/cgi.sh post 237 adbSwitch=1
 
-# 2. 推送脚本
+# 2. 推送脚本（设备路径必须写 //，见 02 章）
 adb connect 192.168.0.1:5555
 adb push scripts/vn007.sh //home/vn007/vn007.sh
-adb push scripts/../cacert.pem //home/vn007/cacert.pem   # 可选，pushplus HTTPS
 adb push scripts/vn007-init //home/vn007/vn007-init
+# 另需 cacert.pem（可选，用于 pushplus HTTPS 证书校验；脚本无此文件会自动 --insecure）
 
 # 3. 装自启
-sh scripts/reinstall.sh
+adb push scripts/reinstall.sh //home/vn007/reinstall.sh
+adb shell "sh /home/vn007/reinstall.sh"
 ```
 
 推送 token 通过环境变量传入，脚本里不留明文：
