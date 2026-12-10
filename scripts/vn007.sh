@@ -3,7 +3,6 @@
 # pushplus 推送配置（沿用之前的推送通道）
 TOKEN="${PUSHPLUS_TOKEN:-}"          # 从环境变量读取，或直接改成自己的 token
 API="https://www.pushplus.plus/send"
-TITLE="CPE 收到新短信"
 
 MAX_NUMBER=10          # 每次检查的新短信数量
 INTERVAL_TIME=10       # 检查新短信间隔时间(秒)
@@ -12,15 +11,24 @@ SMS_DIR="/mnt/data/sms/sms_read"
 CA_FILE="/home/vn007/cacert.pem"
 LOG_FILE="/home/vn007/vn007.log"
 
+# 把字符串转成 JSON 合法值（转义反斜杠、双引号、换行）
+json_escape() {
+    printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g'
+}
+
 # 发送通知函数（pushplus）
+# $1=正文 $2=号码+时间 $3=标题（可选，默认用发送方号码做标题）
 sendNotice() {
     local content="$1"
     local description="$2"
+    local title="$3"
+    [ -z "$title" ] && title="短信 · ${description%% *}"
 
     # 拼接正文：号码 + 时间 + 内容
     local body="号码: $description"$'\n'"内容: $content"
+    local body_esc=$(json_escape "$body")
 
-    local json_data="{\"token\":\"$TOKEN\",\"title\":\"$TITLE\",\"content\":\"$body\",\"template\":\"txt\"}"
+    local json_data="{\"token\":\"$TOKEN\",\"title\":\"$title\",\"content\":\"$body_esc\",\"template\":\"txt\"}"
 
     local curl_opts=(-X POST -H "Content-Type: application/json" -d "$json_data" --max-time 30)
     if [ -f "$CA_FILE" ]; then
@@ -111,7 +119,7 @@ main() {
     sleep $DELAY_TIME
 
     local start_time=$(date "+%Y-%m-%d %H:%M:%S")
-    sendNotice "vn007短信转发已上线" "启动时间：$start_time"
+    sendNotice "转发进程已启动" "启动时间：$start_time" "CPE 短信转发已上线"
     echo "[$(date "+%Y-%m-%d %H:%M:%S")] 已发送启动通知" >> "$LOG_FILE"
 
     while true; do
